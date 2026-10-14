@@ -182,7 +182,7 @@ function renderCard(imovel) {
 
   card.innerHTML = `
     <div class="property-thumb">
-      ${foto ? `<img src="${foto}" alt="${imovel.titulo}">` : '🏠'}
+      ${foto ? `<img src="${foto}" alt="${imovel.titulo}" loading="lazy" decoding="async">` : '🏠'}
       <span class="badge ${imovel.finalidade === 'locacao' ? 'badge-outline' : ''}">
         ${imovel.finalidade === 'locacao' ? 'Locação' : imovel.finalidade === 'venda_locacao' ? 'Venda/Locação' : 'Venda'}
       </span>
@@ -352,7 +352,7 @@ function renderImovelPage(imovel) {
   const finalidadeLabel = imovel.finalidade === 'locacao' ? 'Locação' : imovel.finalidade === 'venda_locacao' ? 'Venda/Locação' : 'Venda';
 
   $('#imovelHero').innerHTML = `
-    ${foto ? `<img src="${foto}" alt="${imovel.titulo}" id="imovel-hero-img" title="Clique para ver a foto inteira">` : '🏠'}
+    ${foto ? `<img src="${foto}" alt="${imovel.titulo}" id="imovel-hero-img" title="Clique para ver a foto inteira" decoding="async" fetchpriority="high">` : '🏠'}
     <div class="imovel-hero-fade"></div>
     <span class="badge imovel-hero-badge">${finalidadeLabel}</span>
   `;
@@ -362,7 +362,7 @@ function renderImovelPage(imovel) {
   }
 
   $('#imovelGallery').innerHTML = fotos.length > 1
-    ? fotos.map((url, i) => `<div class="imovel-gallery-thumb ${i === 0 ? 'active' : ''}" data-url="${url}"><img src="${url}" alt=""></div>`).join('')
+    ? fotos.map((url, i) => `<div class="imovel-gallery-thumb ${i === 0 ? 'active' : ''}" data-url="${url}"><img src="${url}" alt="" loading="lazy" decoding="async"></div>`).join('')
     : '';
 
   $('#imovelMain').innerHTML = `
@@ -570,7 +570,7 @@ function renderEmpreendimentoPage(unidades) {
   if (metaDesc && representante.descricao) metaDesc.content = representante.descricao.slice(0, 160);
 
   $('#empreendimentoHero').innerHTML = `
-    ${foto ? `<img src="${foto}" alt="${nome}">` : '🏠'}
+    ${foto ? `<img src="${foto}" alt="${nome}" decoding="async" fetchpriority="high">` : '🏠'}
     <div class="imovel-hero-fade"></div>
     <span class="badge imovel-hero-badge">🏗️ Lançamento</span>
   `;
@@ -823,7 +823,7 @@ async function loadEquipe() {
     return `
       <div class="team-card">
         <div class="team-avatar">
-          ${u.foto_url ? `<img src="${u.foto_url}" alt="${u.nome}">` : `<span class="team-initials">${iniciais}</span>`}
+          ${u.foto_url ? `<img src="${u.foto_url}" alt="${u.nome}" loading="lazy" decoding="async">` : `<span class="team-initials">${iniciais}</span>`}
         </div>
         <h3>${u.nome}</h3>
         <p class="team-role">${cargoLabel}</p>
@@ -851,7 +851,7 @@ async function loadDepoimentosPublicos() {
       <div class="testimonial-stars">${'★'.repeat(d.nota)}${'☆'.repeat(5 - d.nota)}</div>
       <p class="testimonial-text">"${d.texto}"</p>
       <p class="testimonial-author">
-        ${d.foto_url ? `<img class="testimonial-avatar" src="${d.foto_url}" alt="${d.nome_cliente}">` : ''}
+        ${d.foto_url ? `<img class="testimonial-avatar" src="${d.foto_url}" alt="${d.nome_cliente}" loading="lazy" decoding="async">` : ''}
         — ${d.nome_cliente}
       </p>
     </div>
