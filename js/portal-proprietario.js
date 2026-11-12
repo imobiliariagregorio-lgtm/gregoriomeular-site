@@ -216,103 +216,75 @@ async function carregarImoveis(proprietarios) {
   `).join('');
 }
 
+// Repasses: o navegador recebe SÓ o que o proprietário pode ver (imóvel, aluguel e o valor do repasse,
+// já líquido) — o cálculo roda no banco (função portal_proprietario_repasses). Nada de nome do inquilino,
+// taxa de administração, multas, juros, descontos, créditos ou ajustes chega até aqui.
+const fmtDataBR = (d) => d ? new Date(d + 'T00:00:00').toLocaleDateString('pt-BR') : '—';
+
+function celulaRepasse(l) {
+  if (l.situacao === 'repassado') return `<strong>${fmtMoney(Number(l.repasse_valor))}</strong>`;
+  if (l.situacao === 'previsto') return `<strong>${fmtMoney(Number(l.repasse_valor))}</strong> <span class="portal-tag-previsto">Previsto</span>`;
+  if (l.situacao === 'aguardando') return '<span class="portal-repasse-aviso">Aguardando pagamento</span>';
+  return '<span class="portal-repasse-aviso">Sem repasse neste mês</span>';
+}
+
 async function carregarRepasses(proprietarios) {
-  const pessoaIds = proprietarios.map((p) => p.id);
-  const nomeporId = Object.fromEntries(proprietarios.map((p) => [p.id, p.nome]));
   const mostrarDono = proprietarios.length > 1;
-
-  const { data: contratos } = await supabase
-    .from('contratos')
-    .select('*, imoveis(titulo, endereco, bairro), pessoas!contratos_comprador_locatario_id_fkey(nome)')
-    .in('vendedor_locador_id', pessoaIds)
-    .eq('tipo', 'locacao')
-    .eq('status', 'ativo')
-    .order('data_inicio', { ascending: false });
-
   const wrap = $('#repassesWrap');
-  const contratosAtivos = contratos || [];
-  $('#statContratosAtivos').textContent = contratosAtivos.length;
 
-  if (!contratos || contratos.length === 0) {
+  const { data: linhas, error } = await supabase.rpc('portal_proprietario_repasses');
+  if (error) {
+    console.error('Erro ao carregar repasses:', error);
+    wrap.innerHTML = '<p class="empty-state">Não foi possível carregar seus repasses agora. Tente novamente em instantes.</p>';
+    $('#statContratosAtivos').textContent = '—';
+    $('#statUltimoRepasse').textContent = '—';
+    return;
+  }
+
+  // agrupa por contrato, mantendo a ordem (imóvel, mês mais recente primeiro)
+  const contratos = [];
+  const porContrato = {};
+  (linhas || []).forEach((l) => {
+    if (!porContrato[l.contrato_id]) {
+      porContrato[l.contrato_id] = { ...l, meses: [] };
+      contratos.push(porContrato[l.contrato_id]);
+    }
+    porContrato[l.contrato_id].meses.push(l);
+  });
+
+  $('#statContratosAtivos').textContent = contratos.length;
+
+  if (!contratos.length) {
     wrap.innerHTML = '<p class="empty-state">Nenhum contrato de locação ativo encontrado para o seu cadastro.</p>';
     $('#statUltimoRepasse').textContent = '—';
     return;
   }
 
-  let ultimoRepasseTxt = '—';
-  const blocks = [];
-  const dataMinima = '2026-07-01'; // histórico visível ao proprietário: julho de 2026 em diante
+  // "Último repasse": o mais recente já efetivado
+  const efetivados = (linhas || []).filter((l) => l.situacao === 'repassado' && l.repasse_data).sort((a, b) => (a.repasse_data < b.repasse_data ? 1 : -1));
+  $('#statUltimoRepasse').textContent = efetivados.length ? fmtMoney(Number(efetivados[0].repasse_valor)) : '—';
 
-  for (const contrato of contratos) {
-    const { data: cobrancas } = await supabase
-      .from('cobrancas')
-      .select('*, cobranca_ajustes(*)')
-      .eq('contrato_id', contrato.id)
-      .gte('referencia', dataMinima)
-      .order('referencia', { ascending: false });
-
-    const taxa = Number(contrato.taxa_administracao_percentual || 0);
-    const rows = (cobrancas || []).map(c => {
-      const bruto = Number(c.valor_base || 0);
-      const repasseBase = bruto * (1 - taxa / 100);
-
-      // Soma só os ajustes que de fato mexem no que o proprietário recebe (créditos/descontos
-      // com origem ou destino = proprietário) — os que ficam só entre inquilino/imobiliária não mudam o repasse.
-      let ajusteProprietario = 0;
-      const ajustes = c.cobranca_ajustes || [];
-      ajustes.forEach((a) => {
-        const v = Number(a.valor) || 0;
-        if (a.tipo === 'acrescimo' && a.destino === 'proprietario') ajusteProprietario += v;
-        if (a.tipo === 'desconto' && a.destino === 'proprietario') ajusteProprietario += v;
-        if (a.tipo === 'desconto' && a.origem === 'proprietario') ajusteProprietario -= v;
-      });
-
-      const liquido = repasseBase + ajusteProprietario;
-      if (ultimoRepasseTxt === '—' && c.status === 'pago') {
-        ultimoRepasseTxt = fmtMoney(liquido);
-      }
-
-      const linhasAjustes = ajustes.filter((a) => (a.destino === 'proprietario') || (a.origem === 'proprietario')).map((a) => {
-        const v = Number(a.valor) || 0;
-        const ehCredito = (a.tipo === 'acrescimo' && a.destino === 'proprietario') || (a.tipo === 'desconto' && a.destino === 'proprietario');
-        const sinal = ehCredito ? '+' : '−';
-        return `<tr class="portal-ajuste-row">
-          <td colspan="2" class="portal-ajuste-desc">↳ ${a.descricao || (a.tipo === 'acrescimo' ? 'Acréscimo' : 'Desconto')}</td>
-          <td class="${ehCredito ? 'portal-ajuste-credito' : 'portal-ajuste-debito'}">${sinal} ${fmtMoney(v)}</td>
-          <td></td>
-        </tr>`;
-      }).join('');
-
-      return `
-        <tr>
-          <td>${fmtMonth(c.referencia)}</td>
-          <td>${fmtMoney(bruto)}</td>
-          <td><strong>${fmtMoney(liquido)}</strong></td>
-          <td><span class="status-pill status-${c.status}">${STATUS_LABEL[c.status] || c.status}</span></td>
-        </tr>
-        ${linhasAjustes}`;
-    }).join('');
-
-    blocks.push(`
-      <div class="portal-contract-block">
-        ${mostrarDono ? `<span class="portal-dono-tag">${nomeporId[contrato.vendedor_locador_id] || 'Proprietário'}</span>` : ''}
-        <h3>${contrato.imoveis ? contrato.imoveis.titulo : 'Imóvel'} <span class="status-pill status-${contrato.status}">${contrato.status}</span></h3>
-        <p class="portal-item-sub">${contrato.imoveis ? [contrato.imoveis.endereco, contrato.imoveis.bairro].filter(Boolean).join(', ') : ''}</p>
-        <p class="portal-item-sub"><strong>Inquilino:</strong> ${contrato.pessoas?.nome || 'não informado'}</p>
-        <p class="portal-item-sub"><strong>Aluguel:</strong> ${fmtMoney(Number(contrato.valor))}/mês · <strong>Renovação do contrato:</strong> ${contrato.data_fim ? new Date(contrato.data_fim + 'T00:00:00').toLocaleDateString('pt-BR') : 'sem data definida'}</p>
-        <p class="portal-item-sub"><strong>Dia programado do repasse:</strong> ${contrato.dia_repasse ? `todo dia ${contrato.dia_repasse}` : 'ainda não definido'}</p>
-        <div class="table-wrap">
-          <table class="portal-table">
-            <thead><tr><th>Referência</th><th>Aluguel bruto</th><th>Repasse líquido</th><th>Status</th></tr></thead>
-            <tbody>${rows || '<tr><td colspan="4" class="table-empty">Nenhuma cobrança lançada desde julho.</td></tr>'}</tbody>
-          </table>
-        </div>
+  wrap.innerHTML = contratos.map((c) => `
+    <div class="portal-contract-block">
+      ${mostrarDono ? `<span class="portal-dono-tag">${c.dono_nome || 'Proprietário'}</span>` : ''}
+      <h3>${c.imovel_codigo || 'Imóvel'}</h3>
+      <p class="portal-item-sub">${c.imovel_endereco || ''}</p>
+      <p class="portal-item-sub"><strong>Aluguel:</strong> ${fmtMoney(Number(c.valor_aluguel))}/mês</p>
+      <div class="table-wrap">
+        <table class="portal-table">
+          <thead><tr><th>Mês</th><th>Aluguel</th><th>Repasse</th><th>Data</th></tr></thead>
+          <tbody>${c.meses.map((m) => `
+            <tr>
+              <td>${fmtMonth(m.referencia)}</td>
+              <td>${fmtMoney(Number(m.aluguel_mes))}</td>
+              <td>${celulaRepasse(m)}</td>
+              <td>${m.situacao === 'repassado' || m.situacao === 'previsto' ? fmtDataBR(m.repasse_data) : '—'}</td>
+            </tr>`).join('')}
+          </tbody>
+        </table>
       </div>
-    `);
-  }
-
-  $('#statUltimoRepasse').textContent = ultimoRepasseTxt;
-  wrap.innerHTML = blocks.join('');
+    </div>
+  `).join('');
 }
 
 function mostrarErroLogin(msg) {
