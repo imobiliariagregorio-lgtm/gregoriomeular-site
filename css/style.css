@@ -747,3 +747,4 @@ img{max-width:100%;display:block;}
   .imovel-page-side{position:static;}
   .imovel-hero{height:min(38vh,320px);}
 }
+.tag-chip-destaque{background:#fff4e8;border-color:#F58220;color:#0F2747;font-weight:600;}
