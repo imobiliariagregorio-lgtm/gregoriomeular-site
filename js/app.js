@@ -200,6 +200,7 @@ function renderCard(imovel) {
         ${imovel.area_total ? `<span>📐 ${imovel.area_total}m²</span>` : ''}
         `}
       </div>
+      ${!imovel._isGrupo && selosImovel(imovel).length ? `<div class="modal-tags" style="margin-top:8px">${selosImovel(imovel).map((t) => `<span class="tag-chip">${t}</span>`).join('')}</div>` : ''}
     </div>
   `;
   return card;
@@ -386,6 +387,7 @@ function renderImovelPage(imovel) {
       ${imovel.ano_construcao ? `<div><strong>${imovel.ano_construcao}</strong>Construído em</div>` : ''}
     </div>
     ${terreno ? `<p class="eyebrow">📐 Terreno — ${terreno}</p>` : ''}
+    ${selosImovel(imovel).length ? `<div class="modal-tags">${selosImovel(imovel).map((t) => `<span class="tag-chip tag-chip-destaque">${t}</span>`).join('')}</div>` : ''}
     ${todasTags.length ? `<div class="modal-tags">${todasTags.map((t) => `<span class="tag-chip">${t}</span>`).join('')}</div>` : ''}
     ${imovel.pontos_fortes ? `<h3 class="modal-subtitle">Pontos fortes</h3><p style="white-space:pre-line">${imovel.pontos_fortes}</p>` : ''}
     ${youtubeEmbedUrl(imovel.video_url) ? `
@@ -709,6 +711,18 @@ function aplicarBuscaTexto(query, termoBusca) {
   return query;
 }
 
+// Selos do anúncio: pets, crianças, mobiliado e garagem (null = não informado, sem selo)
+function selosImovel(im) {
+  const s = [];
+  if (im.aceita_pets === true) s.push('🐾 Aceita pets');
+  else if (im.aceita_pets === false) s.push('🚫 Não aceita pets');
+  if (im.aceita_criancas === true) s.push('🧒 Aceita crianças');
+  else if (im.aceita_criancas === false) s.push('🚫 Não aceita crianças');
+  if (im.mobiliado === true) s.push('🛋 Mobiliado');
+  if (im.vagas_garagem > 0) s.push('🚗 Vaga de garagem');
+  return s;
+}
+
 async function loadListagem(filters = {}) {
   const grid = $('#listagemGrid');
   const emptyEl = $('#emptyState');
@@ -726,6 +740,10 @@ async function loadListagem(filters = {}) {
   if (filters.mcmv) query = query.eq('elegivel_mcmv', true);
   if (filters.luxo) query = query.eq('imovel_luxo', true);
   if (filters.lancamento) query = query.eq('situacao', 'lancamento');
+  if (filters.pets) query = query.eq('aceita_pets', true);
+  if (filters.criancas) query = query.eq('aceita_criancas', true);
+  if (filters.mobiliado) query = query.eq('mobiliado', true);
+  if (filters.garagem) query = query.gt('vagas_garagem', 0);
 
   query = query.order('criado_em', { ascending: false }).limit(60);
 
@@ -746,10 +764,14 @@ function currentListFilters() {
     mcmv: $('#lf-mcmv').checked,
     luxo: $('#lf-luxo').checked,
     lancamento: $('#lf-lancamento').checked,
+    pets: $('#lf-pets').checked,
+    criancas: $('#lf-criancas').checked,
+    mobiliado: $('#lf-mobiliado').checked,
+    garagem: $('#lf-garagem').checked,
   };
 }
 
-['#lf-finalidade', '#lf-tipo', '#lf-cidade', '#lf-quartos', '#lf-mcmv', '#lf-luxo', '#lf-lancamento'].forEach((sel) => {
+['#lf-finalidade', '#lf-tipo', '#lf-cidade', '#lf-quartos', '#lf-mcmv', '#lf-luxo', '#lf-lancamento', '#lf-pets', '#lf-criancas', '#lf-mobiliado', '#lf-garagem'].forEach((sel) => {
   $(sel).addEventListener('change', () => loadListagem(currentListFilters()));
 });
 
@@ -778,6 +800,7 @@ $('#clearFilters').addEventListener('click', () => {
   $('#lf-mcmv').checked = false;
   $('#lf-luxo').checked = false;
   $('#lf-lancamento').checked = false;
+  ['#lf-pets', '#lf-criancas', '#lf-mobiliado', '#lf-garagem'].forEach((sel) => { $(sel).checked = false; });
   loadListagem();
 });
 
