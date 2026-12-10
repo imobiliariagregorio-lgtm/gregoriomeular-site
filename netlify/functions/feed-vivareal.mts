@@ -48,6 +48,7 @@ const PUBLICADOR = {
 type Imovel = {
   id: string;
   codigo: string | null;
+  codigo_portal: string | null;
   titulo: string | null;
   tipo: string | null;
   finalidade: string | null;
@@ -79,7 +80,7 @@ type Imovel = {
 };
 
 const COLUNAS = [
-  "id", "codigo", "titulo", "tipo", "finalidade", "situacao",
+  "id", "codigo", "codigo_portal", "titulo", "tipo", "finalidade", "situacao",
   "valor_venda", "valor_locacao", "valor_condominio",
   "endereco", "numero", "complemento", "bairro", "cidade", "estado", "cep", "latitude", "longitude",
   "area_total", "area_construida", "quartos", "suites", "vagas_garagem", "banheiros",
@@ -201,7 +202,7 @@ function gerarVrSync(imoveis: Imovel[]): Resultado {
   const ignorados: Resultado["ignorados"] = [];
 
   imoveis.forEach((im) => {
-    const codigo = String(im.codigo || im.id).slice(0, 50);
+    const codigo = String(im.codigo_portal || im.codigo || im.id).slice(0, 50); // codigo_portal preserva o ListingID antigo na OLX
     const motivos: string[] = [];
     const mapa = MAPA_TIPO[im.tipo ?? ""];
     if (!mapa) motivos.push(`tipo "${im.tipo}" sem equivalente no portal`);
