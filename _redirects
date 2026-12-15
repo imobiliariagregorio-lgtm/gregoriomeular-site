@@ -1,4 +1,2 @@
-# Cloudflare Pages: o Pages ja serve /consorcios, /politica-de-privacidade etc. sem .html.
-# Reescrever para /index.html causa redirect (308) para "/", entao apontamos direto para "/".
-/imovel/:slug       /  200
-/lancamento/:slug   /  200
+# Cloudflare Pages: sem regras. O Pages serve /consorcios etc. sem .html e, sem 404.html,
+# devolve o index.html em /imovel/<id> e /lancamento/<codigo> mantendo a URL (comportamento SPA).
