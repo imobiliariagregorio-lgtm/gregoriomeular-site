@@ -169,14 +169,14 @@ async function montarSecaoIR(proprietarios) {
 // silenciosamente ou abrir um relatório quebrado, orienta o proprietário a chamar a administração.
 function mostrarErroRelatorioIR() {
   const wrap = $('#irStatusWrap');
-  const numeroWhats = '5541995476193';
+  const numeroWhats = '5541997883718';
   const mensagem = encodeURIComponent('Olá! Tive um problema ao gerar meu relatório de Imposto de Renda no Portal do Proprietário e preciso de ajuda.');
   wrap.innerHTML = `
     <div>
       <strong>Não foi possível gerar o relatório.</strong>
       <span class="portal-item-sub">Pode ter sido uma falha pontual. Entre em contato com a administração pelo WhatsApp que resolvemos rápido pra você.</span>
     </div>
-    <a class="btn btn-primary btn-sm" href="https://wa.me/${numeroWhats}?text=${mensagem}" target="_blank" rel="noopener">Falar no WhatsApp (41) 99547-6193</a>
+    <a class="btn btn-primary btn-sm" href="https://wa.me/${numeroWhats}?text=${mensagem}" target="_blank" rel="noopener">Falar no WhatsApp (41) 99788-3718</a>
   `;
 }
 

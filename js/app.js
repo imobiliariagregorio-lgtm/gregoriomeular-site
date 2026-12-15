@@ -1129,7 +1129,7 @@ function paragrafosHtml(texto) {
 }
 
 function formatarTelefoneBr(tel) {
-  // espera algo como 5541995476193 (DDI 2 + DDD 2 + número)
+  // espera algo como 5541997883718 (DDI 2 + DDD 2 + número)
   if (!tel || tel.length < 12) return tel || '';
   const ddd = tel.slice(2, 4);
   const resto = tel.slice(4);
