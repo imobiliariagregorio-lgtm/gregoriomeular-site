@@ -39,6 +39,7 @@
 .mlc-card em{display:block;font-style:normal;font-weight:700;color:#D9700F;font-size:.9rem;margin-top:4px;}
 .mlc-form{background:#fff;border-radius:14px;padding:14px;box-shadow:0 1px 2px rgba(15,39,71,.08);display:flex;flex-direction:column;gap:8px;}
 .mlc-form label{font-size:.76rem;font-weight:600;color:#0F2747;}
+.mlc-form select{width:100%;border:1.5px solid #D1D5DB;border-radius:10px;padding:10px 12px;font-size:16px;font-family:inherit;background:#fff;}
 .mlc-form input{width:100%;border:1.5px solid #D1D5DB;border-radius:10px;padding:10px 12px;font-size:16px;font-family:inherit;}
 .mlc-form .hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0;}
 .mlc-form .lgpd{font-size:.72rem;line-height:1.4;margin:0;color:#6B7280;}
@@ -56,6 +57,7 @@
 .mlc-aviso{margin:6px 0 0;text-align:center;font-size:.68rem;line-height:1.35;color:#6B7280;}
 .mlc-aviso a{color:#0F2747;text-decoration:underline;}
 @media (max-width:520px){
+  .mlc-chips{gap:6px;}.mlc-chip{padding:7px 11px;font-size:.8rem;}
   .mlc-launcher{right:12px;bottom:70px;padding:6px;}
   .mlc-launcher .mlc-lt{display:none;}
   .mlc-panel{right:0;bottom:0;left:0;width:100%;max-width:100%;height:100dvh;max-height:100dvh;border-radius:0;}
