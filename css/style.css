@@ -870,3 +870,6 @@ h2{font-size:clamp(2rem,3.6vw,2.8rem);}
 .footer-copy a{color:rgba(255,255,255,.75);text-decoration:underline;}
 @media (max-width:900px){.footer-inner{grid-template-columns:1fr 1fr;}.footer-brand{grid-column:1/-1;}}
 @media (max-width:520px){.footer-inner{grid-template-columns:1fr;}}
+.footer-logo{width:110px;}
+.footer-brand p{color:rgba(255,255,255,.78);}
+.footer-contact .footer-meta,.footer-contact .footer-meta span{color:rgba(255,255,255,.85);}
