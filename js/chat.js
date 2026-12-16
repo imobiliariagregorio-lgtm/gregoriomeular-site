@@ -124,6 +124,8 @@
     chips([
       { t: 'Quero comprar um imóvel', fn: function () { msg('user', 'Quero comprar um imóvel'); mostrar('venda'); } },
       { t: 'Quero alugar', fn: function () { msg('user', 'Quero alugar'); mostrar('locacao'); } },
+      { t: 'Quero colocar meu imóvel para locação', fn: function () { captar('locacao'); } },
+      { t: 'Quero vender meu imóvel', fn: function () { captar('venda'); } },
       { t: 'Simular um financiamento', fn: function () {
           msg('user', 'Simular um financiamento');
           msg('bot', 'Use o simulador do site para ter uma ideia da parcela. É só uma estimativa: um corretor confirma valores e condições.');
@@ -144,13 +146,22 @@
     ]);
   }
 
-  function pedirDados(primeira) {
+  function captar(tipo) {
+    var loc = tipo === 'locacao';
+    msg('user', loc ? 'Quero colocar meu imóvel para locação' : 'Quero vender meu imóvel');
+    msg('bot', 'Que bom! Eu faço o primeiro atendimento e um corretor da equipe continua com você. Para registrar, preciso do seu nome e WhatsApp. Valores, prazos e avaliação do imóvel quem confirma é o corretor.');
+    st.captacao = true;
+    pedirDados(loc ? 'Quero colocar meu imóvel para locação. Sou proprietário e quero anunciar o meu imóvel para alugar.' : 'Quero vender meu imóvel. Sou proprietário e quero anunciar o meu imóvel para venda.', true);
+  }
+  function pedirDados(primeira, semIntro) {
     st.pendente = primeira || st.pendente;
     if (el.body.querySelector('.mlc-form')) return;
-    msg('bot', 'Para o André continuar a conversa e um corretor poder te acompanhar, me diga seu nome e WhatsApp.');
+    if (!semIntro) st.captacao = false;
+    if (!semIntro) msg('bot', 'Para o André continuar a conversa e um corretor poder te acompanhar, me diga seu nome e WhatsApp.');
     var f = mk('form', 'mlc-form'); f.noValidate = true;
     f.innerHTML = '<label>Seu nome<input name="nome" autocomplete="name" maxlength="80" required></label>' +
       '<label>WhatsApp com DDD<input name="telefone" type="tel" inputmode="tel" autocomplete="tel" placeholder="(41) 99999-9999" maxlength="20" required></label>' +
+      (st.captacao ? '<label>Como prefere ser contatado?<select name="pref"><option value="">Tanto faz</option><option value="WhatsApp">WhatsApp</option><option value="ligação">Ligação</option></select></label>' : '') +
       '<input class="hp" name="site" tabindex="-1" autocomplete="off" aria-hidden="true">' +
       '<p class="lgpd">Usamos seu nome e telefone só para atendimento sobre imóveis, conforme a <a href="/politica-de-privacidade" target="_blank" rel="noopener">Política de Privacidade</a>. Ao continuar, você concorda com esse uso.</p>' +
       '<p class="mlc-err" role="alert" hidden></p><button class="mlc-btn" type="submit">Continuar</button>';
@@ -170,7 +181,11 @@
     } catch (e) { err.textContent = 'Sem conexão com o chat agora. Tente pelo WhatsApp.'; err.hidden = false; btn.disabled = false; btn.textContent = 'Continuar'; return; }
     st.ident = true; f.remove();
     msg('bot', 'Prazer, ' + nome.split(' ')[0] + '! Já pode me contar o que você procura.');
-    if (st.pendente) { var p = st.pendente; st.pendente = ''; enviar(p, true); }
+    if (st.pendente) {
+      var p = st.pendente; st.pendente = '';
+      if (st.captacao && f.pref && f.pref.value) p += ' Prefiro ser contatado por ' + f.pref.value + '.';
+      st.captacao = false; enviar(p, true);
+    }
   }
 
   // ---------- conversa com a IA ----------
