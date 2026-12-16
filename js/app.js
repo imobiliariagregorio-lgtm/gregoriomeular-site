@@ -189,7 +189,7 @@ function renderCard(imovel) {
       ${imovel.situacao === 'lancamento' ? '<span class="badge badge-outline" style="left:auto;right:12px;">🏗️ Lançamento</span>' : ''}
     </div>
     <div class="property-body">
-      <div class="property-price">${precoLabel}</div>
+      <div class="property-kicker">${[tipoLabel(imovel.tipo), imovel.cidade].filter(Boolean).join(' · ')}</div>
       <div class="property-title">${tituloCard}</div>
       <div class="property-loc">${[imovel.bairro, imovel.cidade].filter(Boolean).join(' — ')}</div>
       <div class="property-specs">
@@ -200,7 +200,7 @@ function renderCard(imovel) {
         ${imovel.area_total ? `<span>📐 ${imovel.area_total}m²</span>` : ''}
         `}
       </div>
-      ${!imovel._isGrupo && selosImovel(imovel).length ? `<div class="modal-tags" style="margin-top:8px">${selosImovel(imovel).map((t) => `<span class="tag-chip">${t}</span>`).join('')}</div>` : ''}
+      <div class="property-foot"><div class="property-price">${precoLabel}</div>${imovel.codigo && !imovel._isGrupo ? `<span class="property-code">Cód. ${imovel.codigo}</span>` : ''}</div>
     </div>
   `;
   return card;
@@ -1054,7 +1054,7 @@ $('#simuladorForm')?.addEventListener('submit', (e) => {
 });
 $('#navWhatsapp').href = whatsappLink();
 $('#contactWhatsapp').href = whatsappLink();
-$('#floatWhatsapp').href = whatsappLink();
+if ($('#floatWhatsapp')) $('#floatWhatsapp').href = whatsappLink();
 
 $('#navToggle').addEventListener('click', () => {
   $('#mainNav').classList.toggle('open');
@@ -1142,6 +1142,11 @@ async function carregarConfigSite() {
   const { data, error } = await supabase.from('config_site').select('*').eq('id', 1).maybeSingle();
   if (error || !data) { console.error(error); return; }
 
+  // Regra do Gregório: único contato público = WhatsApp (41) 99788-3718, independente do cadastro no banco.
+  data.whatsapp_telefone = WHATSAPP_NUMBER;
+  data.whatsapp_secundario = null;
+  data.telefone_fixo = null;
+
   // ---- Sobre ----
   $('#sobreTexto').innerHTML = paragrafosHtml(data.sobre_nos_texto);
   if (data.rodape_descricao) $('#sobreCardDescricao').textContent = data.rodape_descricao;
@@ -1182,6 +1187,10 @@ async function carregarConfigSite() {
     $('#footerEmail').href = `mailto:${data.email}`;
   }
   if (data.creci) $('#footerCreci').textContent = data.creci;
+  if (data.whatsapp_telefone) {
+    const np = $('#navPhone');
+    if (np) { np.textContent = formatarTelefoneBr(data.whatsapp_telefone); np.href = `tel:+${data.whatsapp_telefone}`; np.hidden = false; }
+  }
 
   // ---- Redes sociais ----
   const redes = [
@@ -1196,3 +1205,31 @@ async function carregarConfigSite() {
   `).join('');
 }
 carregarConfigSite();
+
+
+// =====================================================================
+// NÚMEROS (contagem real dos imóveis publicados) e cabeçalho sobre o hero
+// =====================================================================
+(async function carregarNumeros() {
+  try {
+    const base = () => supabase.from('imoveis').select('id', { count: 'exact', head: true }).eq('publicado', true);
+    const [tot, ven, loc] = await Promise.all([
+      base(),
+      base().in('finalidade', ['venda', 'venda_locacao']),
+      base().in('finalidade', ['locacao', 'venda_locacao']),
+    ]);
+    if (tot.error || !tot.count) return;
+    $('#statImoveis').textContent = tot.count;
+    $('#statVenda').textContent = ven.count || 0;
+    $('#statLocacao').textContent = loc.count || 0;
+    $('#stats').hidden = false;
+  } catch (e) { console.error(e); }
+})();
+
+(function headerTransparente() {
+  const h = document.getElementById('header');
+  if (!h) return;
+  const upd = () => h.classList.toggle('is-scrolled', window.scrollY > 40);
+  upd();
+  window.addEventListener('scroll', upd, { passive: true });
+})();
