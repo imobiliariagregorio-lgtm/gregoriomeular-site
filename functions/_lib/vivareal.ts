@@ -41,7 +41,7 @@ const ARQUIVO_TOKEN = "xnd1q62983phwms5ikoa4ycvr88859_www.imoveisgregorio.com.br
 const PUBLICADOR = {
   nome: "Gregório | Meu Lar Imobiliária",
   email: "imobiliariagregorio@gmail.com",
-  telefone: "(41) 99547-6193",
+  telefone: "(41) 99788-3718",
   site: SITE,
   logo: `${SITE}/assets/logo-header.png`,
 };

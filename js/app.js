@@ -1142,6 +1142,11 @@ async function carregarConfigSite() {
   const { data, error } = await supabase.from('config_site').select('*').eq('id', 1).maybeSingle();
   if (error || !data) { console.error(error); return; }
 
+  // Regra do Gregório: único contato público = WhatsApp (41) 99788-3718, independente do cadastro no banco.
+  data.whatsapp_telefone = WHATSAPP_NUMBER;
+  data.whatsapp_secundario = null;
+  data.telefone_fixo = null;
+
   // ---- Sobre ----
   $('#sobreTexto').innerHTML = paragrafosHtml(data.sobre_nos_texto);
   if (data.rodape_descricao) $('#sobreCardDescricao').textContent = data.rodape_descricao;

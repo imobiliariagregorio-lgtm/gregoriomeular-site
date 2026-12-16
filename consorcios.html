@@ -627,7 +627,7 @@
   // ---------- Configuração (chave pública, a mesma que o site já usa no navegador) ----------
   var SUPABASE_URL = 'https://yiyhspddvrypifxfzzdm.supabase.co';
   var SUPABASE_KEY = 'sb_publishable_JQK9ls0HmQDrGGOW8ClvDA_ehiFAUJd';
-  var WHATS_FALLBACK = '5541995476193';
+  var WHATS_FALLBACK = '5541997883718';
   var whatsNumero = WHATS_FALLBACK;
 
   function $(id) { return document.getElementById(id); }
@@ -675,7 +675,7 @@
     headers: { apikey: SUPABASE_KEY, Authorization: 'Bearer ' + SUPABASE_KEY }
   }).then(function (r) { return r.ok ? r.json() : []; }).then(function (rows) {
     var n = rows && rows[0] && String(rows[0].whatsapp_telefone || '').replace(/\D/g, '');
-    if (n && n.length >= 12) whatsNumero = n;
+    // número único (regra do Gregório): ignora o telefone do banco
   }).catch(function () {}).then(aplicaWhats);
   aplicaWhats();
 
