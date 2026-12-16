@@ -26,5 +26,5 @@ supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
 
 // Número de WhatsApp da imobiliária (formato internacional, só números)
 // TODO: trocar pelo número real antes de publicar o site
-const WHATSAPP_NUMBER = '554195476193';
+const WHATSAPP_NUMBER = '5541997883718';
 const WHATSAPP_MESSAGE = 'Olá! Vim pelo site da Gregório | Meu Lar e gostaria de mais informações.';

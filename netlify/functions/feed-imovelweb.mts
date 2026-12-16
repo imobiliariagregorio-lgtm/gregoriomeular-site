@@ -129,7 +129,7 @@ const PUBLICADOR_IMOVELWEB = {
   codigoImobiliaria: "PENDENTE_PRODUCAO",
   emailContato: "imobiliariagregorio@gmail.com",
   nomeContato: "Gregório | Meu Lar Imobiliária",
-  telefoneContato: "(41) 99547-6193",
+  telefoneContato: "(41) 99788-3718",
 };
 
 // Comodidades (características booleanas do catálogo Imovelweb, IDs confirmados via

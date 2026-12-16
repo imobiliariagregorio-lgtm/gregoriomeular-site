@@ -1,6 +1,2 @@
-/imovel/:slug             /index.html                    200
-/lancamento/:slug         /index.html                    200
-/politica-de-privacidade  /politica-de-privacidade.html  200
-/portal-locatario         /portal-locatario.html         200
-/portal-proprietario      /portal-proprietario.html      200
-/consorcios               /consorcios.html                200
+# Cloudflare Pages: sem regras. O Pages serve /consorcios etc. sem .html e, sem 404.html,
+# devolve o index.html em /imovel/<id> e /lancamento/<codigo> mantendo a URL (comportamento SPA).
