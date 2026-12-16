@@ -873,3 +873,12 @@ h2{font-size:clamp(2rem,3.6vw,2.8rem);}
 .footer-logo{width:110px;}
 .footer-brand p{color:rgba(255,255,255,.78);}
 .footer-contact .footer-meta,.footer-contact .footer-meta span{color:rgba(255,255,255,.85);}
+
+/* ---------- Botão flutuante: Atendimento 24h (bot no WhatsApp) ---------- */
+.atendimento-24h{position:fixed;right:20px;bottom:20px;z-index:60;display:flex;align-items:center;gap:10px;background:#1DA851;color:#fff;padding:10px 20px 10px 14px;border-radius:999px;box-shadow:0 12px 32px -8px rgba(0,0,0,.4);transition:transform .15s;animation:whatsappPulso 2.6s ease-in-out infinite;}
+.atendimento-24h:hover{transform:translateY(-2px);background:#1ec25c;}
+.atendimento-24h span{display:flex;flex-direction:column;line-height:1.15;}
+.atendimento-24h strong{font-family:var(--font-display);font-size:.92rem;color:#fff;}
+.atendimento-24h small{font-size:.68rem;color:rgba(255,255,255,.9);}
+@media (max-width:520px){.atendimento-24h{right:12px;bottom:12px;padding:9px 16px 9px 12px;}.atendimento-24h small{display:none;}}
+@media (prefers-reduced-motion:reduce){.atendimento-24h{animation:none;}}

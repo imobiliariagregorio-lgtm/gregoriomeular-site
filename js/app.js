@@ -1054,7 +1054,7 @@ $('#simuladorForm')?.addEventListener('submit', (e) => {
 });
 $('#navWhatsapp').href = whatsappLink();
 $('#contactWhatsapp').href = whatsappLink();
-$('#floatWhatsapp').href = whatsappLink();
+if ($('#floatWhatsapp')) $('#floatWhatsapp').href = whatsappLink();
 
 $('#navToggle').addEventListener('click', () => {
   $('#mainNav').classList.toggle('open');
