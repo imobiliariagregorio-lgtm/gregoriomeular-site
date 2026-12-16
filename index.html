@@ -84,7 +84,7 @@
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&family=Inter:wght@400;500;600&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&display=swap" rel="stylesheet">
 <link rel="icon" type="image/png" href="/assets/logo-header.png">
 <link rel="apple-touch-icon" href="/assets/logo-header.png">
 <link rel="stylesheet" href="/css/style.css">
@@ -110,6 +110,7 @@
       <a href="#sobre">Sobre</a>
       <a href="#contato">Contato</a>
     </nav>
+    <a href="#" class="nav-phone" id="navPhone" hidden></a>
     <a href="#" class="btn btn-whatsapp nav-cta" id="navWhatsapp" target="_blank" rel="noopener">
       <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M17.6 6.32A7.85 7.85 0 0 0 12.05 4a7.94 7.94 0 0 0-6.9 11.9L4 20l4.2-1.1a7.9 7.9 0 0 0 3.85 1h.01a7.94 7.94 0 0 0 5.54-13.58ZM12.06 18.4a6.57 6.57 0 0 1-3.36-.92l-.24-.14-2.5.66.67-2.44-.16-.25a6.6 6.6 0 1 1 12.24-3.5 6.56 6.56 0 0 1-6.65 6.59Zm3.6-4.93c-.2-.1-1.17-.58-1.35-.64s-.31-.1-.44.1-.51.64-.62.77-.23.15-.42.05a5.4 5.4 0 0 1-1.6-.99 6 6 0 0 1-1.1-1.37c-.12-.2 0-.3.09-.4.1-.1.2-.24.3-.36a1.4 1.4 0 0 0 .2-.34.37.37 0 0 0 0-.35c-.05-.1-.44-1.06-.6-1.45-.16-.38-.32-.33-.44-.34h-.38a.72.72 0 0 0-.52.24 2.2 2.2 0 0 0-.68 1.63 3.8 3.8 0 0 0 .8 2.02 8.7 8.7 0 0 0 3.34 2.96c.47.2.83.32 1.12.42.47.15.9.13 1.24.08.38-.06 1.17-.48 1.34-.94s.17-.86.12-.94-.18-.13-.38-.23Z"/></svg>
       Falar no WhatsApp
@@ -208,12 +209,21 @@
   </div>
 </section>
 
+<!-- ============ FAIXA DE REGIÕES ATENDIDAS ============ -->
+<div class="marquee" aria-hidden="true">
+  <div class="marquee-track">
+    <span>Fazenda Rio Grande</span><i>✦</i><span>Curitiba</span><i>✦</i><span>Araucária</span><i>✦</i><span>São José dos Pinhais</span><i>✦</i><span>Quitandinha</span><i>✦</i>
+    <span>Fazenda Rio Grande</span><i>✦</i><span>Curitiba</span><i>✦</i><span>Araucária</span><i>✦</i><span>São José dos Pinhais</span><i>✦</i><span>Quitandinha</span><i>✦</i>
+  </div>
+</div>
+
 <!-- ============ DESTAQUES ============ -->
 <section class="section section-mark" id="destaques">
   <div class="container">
     <div class="section-head">
       <p class="eyebrow">Selecionados pela equipe</p>
       <h2>Imóveis em destaque</h2>
+      <a class="link-arrow" href="#imoveis">Ver todos os imóveis →</a>
     </div>
     <div class="grid grid-cards" id="destaquesGrid">
       <div class="skeleton-row" data-skeleton></div>
@@ -317,6 +327,27 @@
 </section>
 
 <!-- ============ SOBRE ============ -->
+<!-- ============ NÚMEROS E SERVIÇOS ============ -->
+<section class="section section-alt" id="servicos">
+  <div class="container">
+    <div class="stats" id="stats" hidden>
+      <div><strong id="statImoveis">0</strong><span>imóveis disponíveis</span></div>
+      <div><strong id="statVenda">0</strong><span>para comprar</span></div>
+      <div><strong id="statLocacao">0</strong><span>para alugar</span></div>
+    </div>
+    <div class="section-head">
+      <p class="eyebrow">Como podemos ajudar</p>
+      <h2>Serviços para cada momento</h2>
+    </div>
+    <div class="servicos-grid">
+      <a class="servico-card" href="#contato"><span class="servico-num">01</span><h3>Encomende seu imóvel</h3><p>Conte o que você procura e nossa equipe busca as melhores opções para o seu perfil.</p><span class="link-arrow">Falar com a equipe →</span></a>
+      <a class="servico-card" href="#anuncie"><span class="servico-num">02</span><h3>Anuncie seu imóvel</h3><p>Venda ou alugue com segurança, divulgação e acompanhamento da nossa equipe.</p><span class="link-arrow">Quero anunciar →</span></a>
+      <a class="servico-card" href="#simulador"><span class="servico-num">03</span><h3>Simulador de financiamento</h3><p>Simule a parcela do seu financiamento e planeje a compra com tranquilidade.</p><span class="link-arrow">Simular agora →</span></a>
+      <a class="servico-card" href="/consorcios"><span class="servico-num">04</span><h3>Consórcios</h3><p>Conheça o consórcio de imóveis e veículos como caminho para a conquista planejada.</p><span class="link-arrow">Conhecer consórcios →</span></a>
+    </div>
+  </div>
+</section>
+
 <section class="section section-dark" id="sobre">
   <div class="container about-grid">
     <div>
@@ -673,28 +704,36 @@
 <footer class="site-footer">
   <div class="container footer-inner">
     <div class="footer-brand">
-      <span class="logo-text">GREGÓRIO <strong>| MEU LAR IMÓVEIS</strong></span>
+      <img src="/assets/logo-header.png" alt="Gregório | Meu Lar Imobiliária" class="footer-logo">
       <p id="footerDescricao">Especialistas na conquista da sua casa própria.</p>
-      <p class="footer-meta">🏡 Compra • Venda • Locação • Avaliação de Imóveis</p>
-      <p class="footer-meta">📍 Fazenda Rio Grande – PR</p>
-      <p class="footer-meta">📱 WhatsApp: <a id="footerWhatsapp" href="#" target="_blank" rel="noopener"></a></p>
-      <p class="footer-meta" id="footerWhatsappSecundarioWrap" hidden>📱 WhatsApp: <a id="footerWhatsappSecundario" href="#" target="_blank" rel="noopener"></a></p>
-      <p class="footer-meta" id="footerTelefoneFixoWrap" hidden>☎️ Telefone: <a id="footerTelefoneFixo" href="#"></a></p>
-      <p class="footer-meta">📧 E-mail: <a id="footerEmail" href="#"></a></p>
-      <p class="footer-meta">🌐 CRECI: <span id="footerCreci"></span></p>
+      <div class="footer-social" id="footerSocial"></div>
     </div>
-    <div class="footer-links">
-      <a href="#imoveis">Imóveis</a>
+    <div class="footer-col">
+      <h4>Imóveis</h4>
+      <a href="#imoveis">Todos os imóveis</a>
+      <a href="#imoveis" data-nav-finalidade="venda">Comprar</a>
+      <a href="#imoveis" data-nav-finalidade="locacao">Alugar</a>
+      <a href="#imoveis" data-nav-lancamento="true">Lançamentos</a>
+    </div>
+    <div class="footer-col">
+      <h4>Serviços</h4>
+      <a href="#anuncie">Anuncie seu imóvel</a>
+      <a href="#simulador">Simulador</a>
       <a href="/consorcios">Consórcios</a>
-      <a href="#sobre">Sobre</a>
-      <a href="#contato">Contato</a>
-      <a href='/portal-proprietario'>Portal do Proprietário</a>
-      <a href='/portal-locatario'>Portal do Locatário</a>
-      <a href='/politica-de-privacidade'>Política de Privacidade</a>
+      <a href="/portal-proprietario">Portal do Proprietário</a>
+      <a href="/portal-locatario">Portal do Locatário</a>
     </div>
-    <div class="footer-social" id="footerSocial"></div>
+    <div class="footer-col footer-contact">
+      <h4>Contato</h4>
+      <p class="footer-meta">📍 Fazenda Rio Grande – PR</p>
+      <p class="footer-meta">📱 <a id="footerWhatsapp" href="#" target="_blank" rel="noopener"></a></p>
+      <p class="footer-meta" id="footerWhatsappSecundarioWrap" hidden>📱 <a id="footerWhatsappSecundario" href="#" target="_blank" rel="noopener"></a></p>
+      <p class="footer-meta" id="footerTelefoneFixoWrap" hidden>☎️ <a id="footerTelefoneFixo" href="#"></a></p>
+      <p class="footer-meta">📧 <a id="footerEmail" href="#"></a></p>
+      <p class="footer-meta">CRECI: <span id="footerCreci"></span></p>
+    </div>
   </div>
-  <p class="footer-copy">© <span id="year"></span> Gregório | Meu Lar Imobiliária. Todos os direitos reservados.</p>
+  <p class="footer-copy">© <span id="year"></span> Gregório | Meu Lar Imobiliária. Todos os direitos reservados. · <a href="/politica-de-privacidade">Política de Privacidade</a></p>
 </footer>
 
 <!-- ============ WHATSAPP FLUTUANTE ============ -->
